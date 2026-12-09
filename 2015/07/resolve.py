@@ -50,7 +50,25 @@ def signal(circuit, wire, cache=None):
     return result
 
 
+def override(circuit, wire, value):
+    # Returns a copy, so the original circuit is left untouched.
+    new_circuit = dict(circuit)
+    new_circuit[wire] = [str(value)]
+    return new_circuit
+
+
+def part_one(circuit):
+    return signal(circuit, "a")
+
+
+def part_two(circuit):
+    a = part_one(circuit)
+    # signal() starts with an empty cache, so every wire is reset.
+    return signal(override(circuit, "b", a), "a")
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         circuit = parse(f.read())
-    print("Part one - signal on wire a:", signal(circuit, "a"))
+    print("Part one - signal on wire a:", part_one(circuit))
+    print("Part two - signal on wire a:", part_two(circuit))

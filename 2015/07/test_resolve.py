@@ -1,4 +1,4 @@
-from resolve import parse, signal
+from resolve import override, parse, part_two, signal
 
 EXAMPLE = """123 -> x
 456 -> y
@@ -34,9 +34,23 @@ def test_lshift_stays_in_16_bits():
     assert signal(circuit, "y") == 65534
 
 
+def test_override_does_not_change_original_circuit():
+    circuit = parse("123 -> b\nb -> a\n")
+    override(circuit, "b", 7)
+    assert signal(circuit, "a") == 123
+
+
+def test_part_two_feeds_a_back_into_b():
+    # Part one: b=4 -> a=8. Part two: b=8 -> a=16.
+    circuit = parse("4 -> b\nb LSHIFT 1 -> a\n")
+    assert part_two(circuit) == 16
+
+
 if __name__ == "__main__":
     test_part_one_example()
     test_lines_out_of_order()
     test_number_as_operand_and_wire_to_wire()
     test_lshift_stays_in_16_bits()
+    test_override_does_not_change_original_circuit()
+    test_part_two_feeds_a_back_into_b()
     print("All tests passed")
