@@ -1,4 +1,4 @@
-from resolve import parse, part_one, table_happiness
+from resolve import add_guest, parse, part_one, part_two, table_happiness
 
 EXAMPLE = """Alice would gain 54 happiness units by sitting next to Bob.
 Alice would lose 79 happiness units by sitting next to Carol.
@@ -38,9 +38,25 @@ def test_round_table_closes_the_circle():
     assert table_happiness(("A", "B", "C"), happiness) == (1 + 2) + (3 + 4) + (5 + 6)
 
 
+def test_add_guest_does_not_change_original_data():
+    people, happiness = parse(EXAMPLE)
+    new_people, new_happiness = add_guest(people, happiness)
+    assert "Me" in new_people and "Me" not in people
+    assert ("Me", "Alice") in new_happiness and ("Me", "Alice") not in happiness
+    assert part_one(people, happiness) == 330
+
+
+def test_guest_has_zero_happiness_both_ways():
+    people, happiness = parse(EXAMPLE)
+    _, new_happiness = add_guest(people, happiness)
+    assert new_happiness[("Me", "Bob")] == new_happiness[("Bob", "Me")] == 0
+
+
 if __name__ == "__main__":
     test_part_one_example()
     test_gain_is_positive_and_lose_is_negative()
     test_happiness_is_not_symmetric()
     test_round_table_closes_the_circle()
+    test_add_guest_does_not_change_original_data()
+    test_guest_has_zero_happiness_both_ways()
     print("All tests passed")
