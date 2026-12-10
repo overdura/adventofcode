@@ -2,6 +2,7 @@
 # A cookie uses exactly 100 teaspoons in total.
 # Each property total = sum(teaspoons * value). A negative total becomes 0.
 # Score = PRODUCT of capacity, durability, flavor and texture (not calories).
+# Part two: only cookies with EXACTLY 500 calories (not "at most 500").
 # Brute force: try every way to split 100 teaspoons between the ingredients.
 # data.in has 4 ingredients -> about 177,000 splits.
 
@@ -42,12 +43,27 @@ def score(amounts, ingredients):
     return prod(totals)
 
 
+def calories(amounts, ingredients):
+    return sum(n * ing["calories"] for n, ing in zip(amounts, ingredients))
+
+
 def part_one(ingredients):
     values = list(ingredients.values())
     return max(score(a, values) for a in splits(TOTAL_TEASPOONS, len(values)))
+
+
+
+def part_two(ingredients, target=500):
+    values = list(ingredients.values())
+    return max(
+        score(a, values)
+        for a in splits(TOTAL_TEASPOONS, len(values))
+        if calories(a, values) == target
+    )
 
 
 if __name__ == "__main__":
     with open("data.in") as f:
         ingredients = parse(f.read())
     print("Part one - best cookie score:", part_one(ingredients))
+    print("Part two - best 500-calorie cookie:", part_two(ingredients))
