@@ -4,6 +4,8 @@
 # Neighbours = the 8 around (including diagonals). Outside the grid counts as off.
 # All lights update at the same time: each step builds a NEW grid from the
 # old one, so no light sees a neighbour that already changed in this step.
+# Part two: the 4 corners are always on, both in the initial grid and
+# after every step.
 
 STEPS = 100
 NEIGHBOURS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]
@@ -43,7 +45,24 @@ def part_one(grid, steps=STEPS):
     return lights_on(grid)
 
 
+
+def corners_on(grid):
+    new_grid = [row[:] for row in grid]
+    last_r, last_c = len(grid) - 1, len(grid[0]) - 1
+    for r, c in ((0, 0), (0, last_c), (last_r, 0), (last_r, last_c)):
+        new_grid[r][c] = True
+    return new_grid
+
+
+def part_two(grid, steps=STEPS):
+    grid = corners_on(grid)
+    for _ in range(steps):
+        grid = corners_on(step(grid))
+    return lights_on(grid)
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         grid = parse(f.read())
     print("Part one - lights on:", part_one(grid))
+    print("Part two - lights on with corners stuck:", part_two(grid))
