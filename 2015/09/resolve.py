@@ -34,7 +34,12 @@ def part_one(places, distances):
     return min(all_route_lengths(places, distances))
 
 
+def part_two(places, distances):
+    return max(all_route_lengths(places, distances))
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         places, distances = parse(f.read())
     print("Part one - shortest route:", part_one(places, distances))
+    print("Part two - longest route:", part_two(places, distances))
