@@ -1,4 +1,4 @@
-from resolve import part_one
+from resolve import part_one, part_two
 
 
 def test_part_one_examples():
@@ -17,14 +17,31 @@ def test_multi_digit_and_negative_numbers():
     assert part_one('{"a":-1}') == -1
 
 
-def test_known_limit_numbers_inside_strings_are_counted():
-    # "4" is a string, not a number, but the regex can't tell the difference.
-    # Fine for this puzzle (no string contains a number), wrong in general.
-    assert part_one('{"a":"4"}') == 4
+def test_numbers_inside_strings_are_not_counted():
+    # The regex version counted this as 4; parsing the JSON fixes it.
+    assert part_one('{"a":"4"}') == 0
+
+
+def test_part_two_examples():
+    assert part_two("[1,2,3]") == 6
+    assert part_two('[1,{"c":"red","b":2},3]') == 4
+    assert part_two('{"d":"red","e":[1,2,3,4],"f":5}') == 0
+    assert part_two('[1,"red",5]') == 6
+
+
+def test_red_as_key_does_not_count():
+    assert part_two('{"red":1}') == 1
+
+
+def test_red_hides_nested_children():
+    assert part_two('[1,{"a":"red","b":{"c":100}}]') == 1
 
 
 if __name__ == "__main__":
     test_part_one_examples()
     test_multi_digit_and_negative_numbers()
-    test_known_limit_numbers_inside_strings_are_counted()
+    test_numbers_inside_strings_are_not_counted()
+    test_part_two_examples()
+    test_red_as_key_does_not_count()
+    test_red_hides_nested_children()
     print("All tests passed")
