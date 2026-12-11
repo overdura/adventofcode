@@ -3,6 +3,7 @@
 # armor, but at least 1. Whoever drops to 0 or less loses, checked after every
 # single attack (if my hit kills the boss, he does not hit back).
 # Shop: EXACTLY one weapon, 0 or 1 armor, 0 to 2 different rings.
+# Part two: same shop rules; the MOST gold I can spend and still LOSE.
 # Brute force: 5 * 6 * 22 = 660 loadouts.
 
 from itertools import combinations
@@ -70,16 +71,23 @@ def i_win(player, boss):
             return False
 
 
-def part_one(boss):
-    costs = []
+def fights(boss):
+    """Cost and result (True = I win) of every valid loadout."""
     for items in loadouts():
         cost, player = player_from(items)
-        if i_win(player, boss):
-            costs.append(cost)
-    return min(costs)
+        yield cost, i_win(player, boss)
+
+
+def part_one(boss):
+    return min(cost for cost, win in fights(boss) if win)
+
+
+def part_two(boss):
+    return max(cost for cost, win in fights(boss) if not win)
 
 
 if __name__ == "__main__":
     with open("data.in") as f:
         boss = parse(f.read())
     print("Part one - least gold to win:", part_one(boss))
+    print("Part two - most gold and still lose:", part_two(boss))
