@@ -11,6 +11,11 @@ def test_example():
     assert run(parse(EXAMPLE))["a"] == 2
 
 
+def test_example_with_a_starting_at_one():
+    # inc a -> 2, jio a (2 is not 1) -> no jump, tpl a -> 6, inc a -> 7
+    assert run(parse(EXAMPLE), a=1)["a"] == 7
+
+
 def test_jio_means_one_not_odd():
     # a = 3 is odd but not one -> no jump -> tpl runs -> 9, then inc -> 10
     program = parse("jio a, +2\ntpl a\ninc a\n")
@@ -42,6 +47,7 @@ def test_unknown_instruction_is_reported():
 
 if __name__ == "__main__":
     test_example()
+    test_example_with_a_starting_at_one()
     test_jio_means_one_not_odd()
     test_jie_jumps_on_zero_because_zero_is_even()
     test_jump_before_the_first_instruction_ends_the_program()

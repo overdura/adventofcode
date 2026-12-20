@@ -6,6 +6,7 @@
 #   jmp off    jump off instructions away (can be negative)
 #   jie r, off jump if r is EVEN (0 is even)
 #   jio r, off jump if r is exactly ONE (not "odd")
+# Part two: same program, but register a starts at 1.
 # The program ends when pc points outside the program, before the first
 # instruction or after the last one.
 
@@ -50,7 +51,13 @@ def part_one(program):
     return run(program)["b"]
 
 
+
+def part_two(program):
+    return run(program, a=1)["b"]
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         program = parse(f.read())
     print("Part one - register b:", part_one(program))
+    print("Part two - register b (a starts at 1):", part_two(program))
