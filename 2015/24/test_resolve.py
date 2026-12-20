@@ -8,6 +8,11 @@ def test_part_one_example():
     assert best_entanglement(EXAMPLE, groups=3) == 99
 
 
+def test_part_two_example():
+    # 4 groups of 15: group 1 = 11 + 4, quantum entanglement 44
+    assert best_entanglement(EXAMPLE, groups=4) == 44
+
+
 def test_fewest_packages_beats_smaller_entanglement():
     # target 6: {6} has 1 package (QE 6); {1, 5} has QE 5 but 2 packages
     assert best_entanglement([1, 5, 6, 2, 4], groups=3) == 6
@@ -24,6 +29,7 @@ def test_impossible_when_total_not_divisible():
 
 if __name__ == "__main__":
     test_part_one_example()
+    test_part_two_example()
     test_fewest_packages_beats_smaller_entanglement()
     test_rest_must_be_splittable()
     test_impossible_when_total_not_divisible()

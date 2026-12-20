@@ -2,6 +2,7 @@
 # The first group must have the FEWEST packages; among those, the smallest
 # quantum entanglement (product of its weights). The other groups only need
 # to be POSSIBLE with the packages that are left (checked, not built).
+# Part two: the same with 4 groups instead of 3.
 # Technique: combinations by increasing size (like day 17), stop at the
 # first size that has any valid first group.
 # data.in: 29 distinct packages (all prime except 1), total 1536.
@@ -48,7 +49,13 @@ def part_one(packages):
     return best_entanglement(packages, groups=3)
 
 
+
+def part_two(packages):
+    return best_entanglement(packages, groups=4)
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         packages = parse(f.read())
     print("Part one - quantum entanglement:", part_one(packages))
+    print("Part two - quantum entanglement (4 groups):", part_two(packages))
