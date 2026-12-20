@@ -6,6 +6,9 @@
 # If I can't cast anything, I lose. Boss hits for max(damage - armor, 1).
 # Whoever drops to 0 or less loses, checked right away (no hit back).
 #
+# Part two (hard mode): at the start of each of MY turns, before effects
+# apply, I lose 1 hit point; if that drops me to 0, I lose.
+#
 # Search: always explore first the fight with the LEAST mana spent so far
 # (priority queue, same idea as Dijkstra). The first win found is the cheapest.
 
@@ -65,10 +68,15 @@ def cast(state, spell):
     return s
 
 
-def play_round(state, spell, boss_damage):
+def play_round(state, spell, boss_damage, hard=False):
     """My turn with `spell`, then the boss turn.
     Returns ("win" | "lose" | "continue", new_state)."""
-    s = apply_effects(state)
+    s = dict(state)
+    if hard:
+        s["hp"] -= 1
+        if s["hp"] <= 0:
+            return "lose", s
+    s = apply_effects(s)
     if s["boss_hp"] <= 0:
         return "win", s
     s = cast(s, spell)
@@ -90,7 +98,7 @@ def start(boss_hp, hp=MY_HIT_POINTS, mana=MY_MANA):
             "Shield": 0, "Poison": 0, "Recharge": 0}
 
 
-def least_mana_to_win(boss_hp, boss_damage, hp=MY_HIT_POINTS, mana=MY_MANA):
+def least_mana_to_win(boss_hp, boss_damage, hp=MY_HIT_POINTS, mana=MY_MANA, hard=False):
     tie = count()  # breaks ties in the queue so dicts are never compared
     queue = [(0, next(tie), False, start(boss_hp, hp, mana))]
     while queue:
@@ -98,7 +106,7 @@ def least_mana_to_win(boss_hp, boss_damage, hp=MY_HIT_POINTS, mana=MY_MANA):
         if won:
             return spent  # cheapest fight in the queue, and it is a win
         for spell in SPELLS:
-            result, new_state = play_round(state, spell, boss_damage)
+            result, new_state = play_round(state, spell, boss_damage, hard)
             if result != "lose":
                 heapq.heappush(queue, (new_state["spent"], next(tie), result == "win", new_state))
     return None
@@ -108,7 +116,13 @@ def part_one(boss_hp, boss_damage):
     return least_mana_to_win(boss_hp, boss_damage)
 
 
+
+def part_two(boss_hp, boss_damage):
+    return least_mana_to_win(boss_hp, boss_damage, hard=True)
+
+
 if __name__ == "__main__":
     with open("data.in") as f:
         boss_hp, boss_damage = parse(f.read())
     print("Part one - least mana to win:", part_one(boss_hp, boss_damage))
+    print("Part two - least mana to win (hard):", part_two(boss_hp, boss_damage))

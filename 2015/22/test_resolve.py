@@ -50,6 +50,25 @@ def test_least_mana_is_never_more_than_a_known_win():
     assert least_mana_to_win(14, 8, hp=10, mana=250) <= 229 + 113 + 73 + 173 + 53
 
 
+def test_hard_mode_loses_one_hit_point_on_my_turn_only():
+    s = start(100)
+    _, normal = play_round(s, "Magic Missile", 1)
+    _, hard = play_round(s, "Magic Missile", 1, hard=True)
+    assert normal["hp"] - hard["hp"] == 1  # one round = my turn + boss turn
+
+
+def test_hard_mode_can_kill_me_before_effects():
+    s = {**start(100), "hp": 1}
+    result, _ = play_round(s, "Drain", 1, hard=True)
+    assert result == "lose"  # drops to 0 before I can heal
+
+
+def test_hard_mode_never_cheaper():
+    normal = least_mana_to_win(30, 6, hp=30, mana=400)
+    hard = least_mana_to_win(30, 6, hp=30, mana=400, hard=True)
+    assert hard is None or hard >= normal
+
+
 def test_parse():
     assert parse("Hit Points: 58\nDamage: 9\n") == (58, 9)
 
@@ -60,5 +79,8 @@ if __name__ == "__main__":
     test_cannot_recast_active_effect_but_can_cast_another()
     test_effect_ending_this_turn_can_be_recast()
     test_least_mana_is_never_more_than_a_known_win()
+    test_hard_mode_loses_one_hit_point_on_my_turn_only()
+    test_hard_mode_can_kill_me_before_effects()
+    test_hard_mode_never_cheaper()
     test_parse()
     print("All tests passed")
